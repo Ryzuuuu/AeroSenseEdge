@@ -2,6 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 const API_URL = 'http://127.0.0.1:8000';
 
+// FastAPI sends a string for its own errors and a list of field errors for rejected input.
+function errorMessage(detail) {
+  if (Array.isArray(detail)) {
+    return detail.map((item) => `${item.loc?.at(-1) ?? 'input'}: ${item.msg}`).join('; ');
+  }
+  return detail || 'Request failed';
+}
+
 function useSimulation(initialScenario) {
   const [scenario, setScenario] = useState(initialScenario);
   const [records, setRecords] = useState([]);
@@ -35,7 +43,7 @@ function useSimulation(initialScenario) {
       });
       if (!response.ok) {
         const detail = await response.json().catch(() => ({ detail: 'Request failed' }));
-        throw new Error(detail.detail || 'Request failed');
+        throw new Error(errorMessage(detail.detail));
       }
       const data = await response.json();
       setRecords(data.records || []);

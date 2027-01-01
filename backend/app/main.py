@@ -30,7 +30,7 @@ import numpy as np
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error, r2_score
 from sklearn.model_selection import train_test_split
 
@@ -87,11 +87,18 @@ logger.info("OpenAP models ready.")
 # Pydantic models
 # ---------------------------------------------------------------------------
 
+# Limits for a simulated flight. Outside them the physics model still returns
+# numbers, but they do not describe a flight an A320 could make.
+MAX_ROUTE_NM = 3500.0
+MIN_CRUISE_ALT_FT = 10_000.0  # the profile climbs from 1500 ft and descends to 2000 ft
+MAX_CRUISE_ALT_FT = 41_000.0  # OpenAP lists a 12 500 m ceiling for the A320
+
+
 class ScenarioRequest(BaseModel):
-    route_distance_nm: float = 1200.0
-    cruise_altitude_ft: float = 34000.0
+    route_distance_nm: float = Field(default=1200.0, gt=0, le=MAX_ROUTE_NM)
+    cruise_altitude_ft: float = Field(default=34000.0, ge=MIN_CRUISE_ALT_FT, le=MAX_CRUISE_ALT_FT)
     wind_seed: int = 42
-    aircraft_weight_t: float = 68.0
+    aircraft_weight_t: float = Field(default=68.0, ge=OEW_KG / 1000.0, le=MTOW_KG / 1000.0)
     degraded_engine: bool = False
 
 

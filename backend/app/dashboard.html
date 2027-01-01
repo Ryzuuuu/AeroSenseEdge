@@ -63,6 +63,11 @@
         };
         const response = await fetch('/simulate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         const data = await response.json();
+        if (!response.ok) {
+          const errors = Array.isArray(data.detail) ? data.detail.map(e => `${e.loc.at(-1)}: ${e.msg}`) : [data.detail];
+          document.getElementById('feed').textContent = errors.join('; ');
+          return;
+        }
         state.records = data.records;
         renderChart();
         document.getElementById('fuelSaved').textContent = `${data.tod.fuel_delta_kg} kg`;
