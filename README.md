@@ -87,11 +87,30 @@ curl http://127.0.0.1:8000/health
 | `/export` · `/export-csv` | GET | Download the compliance log as JSON / CSV |
 | `/docs` | GET | Interactive Swagger UI |
 
+`/simulate` rejects scenarios outside these limits with a `422` and does not log them:
+
+| Field | Accepted range |
+|---|---|
+| `route_distance_nm` | above 0, up to 3,500 |
+| `cruise_altitude_ft` | 10,000 to 41,000 |
+| `aircraft_weight_t` | 42.6 (empty weight) to 78 (maximum take-off weight) |
+
+### 4. Run the backend tests
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+The tests train the model once and use a temporary database.
+
 ## Project structure
 
 ```
 backend/app/main.py        FastAPI app: simulator, LightGBM model, advisors, SQLite log
 backend/app/dashboard.html Minimal fallback page served at /
+backend/tests/             API tests (pytest)
 frontend/src/              React dashboard (components, simulation hook)
 docs/PROPOSAL.md           Full concept and proposal write-up
 ```
